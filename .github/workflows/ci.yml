@@ -54,9 +54,13 @@ jobs:
           run=(docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges:true --user 1000:1000 --memory 384m --tmpfs /tmp:size=16m)
           if "${run[@]}" yarizan-web:ci; then echo 'started without a site mode'; exit 1; fi
           if "${run[@]}" -e YARIZAN_SITE_MODE=storefront yarizan-web:ci; then echo 'started with another site mode'; exit 1; fi
-          "${run[@]}" -d --name web -p 127.0.0.1:3300:3200 -e YARIZAN_SITE_MODE=full yarizan-web:ci
+          "${run[@]}" -d --name web -p 127.0.0.1:3300:3200 -e YARIZAN_SITE_MODE=full \
+            -e NUXT_API_BASE=http://api:3100/api/v2/ -e NUXT_WEB_ORIGIN=http://127.0.0.1:3300 yarizan-web:ci
           for n in $(seq 1 30); do curl -fsS http://127.0.0.1:3300/healthz && break; sleep 1; done
-          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3300/zanyari)" = 404 ]
+          # No API is running here: public pages answer, everything that needs it is refused.
+          status() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3300$1"; }
+          [ "$(status /)" = 200 ] && [ "$(status /account)" = 503 ] && [ "$(status /zanyari)" = 503 ]
+          [ "$(status /api/v2/admin/audit)" = 404 ]
           if docker exec web sh -c 'command -v npm || ls /app/tests /app/shared'; then echo 'unexpected files'; exit 1; fi
           docker cp web:/app/.output .output && docker rm -f web
       - run: node tools/boundary-check.mjs
