@@ -1,0 +1,13 @@
+.git
+.github
+**/node_modules
+**/.nuxt
+**/.output*
+**/.local
+**/.env
+**/.env.*
+tests
+test-results
+playwright-report
+*.pem
+*.key

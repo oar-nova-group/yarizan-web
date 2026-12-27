@@ -1,0 +1,66 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run contracts:check
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run check:copy
+      - run: npm run check:production-copy
+      - run: npm run check:secrets
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:boundary
+      - run: npm run audit:dependencies
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:brochure
+      - run: npm run test:brochure
+      - run: npm run build:storefront
+      - run: npm run test:storefront
+      - run: node tools/check-production-copy.mjs --build
+
+  # The image is built, started as in production (read-only, no privileges) and scanned. Not published.
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - run: docker build -q --build-arg YARIZAN_BUILD_PROFILE=full --build-arg SOURCE_COMMIT="$GITHUB_SHA" -t yarizan-web:ci .
+      - name: Hardened start, fail-closed mode and contents
+        run: |
+          set -euo pipefail
+          run=(docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges:true --user 1000:1000 --memory 384m --tmpfs /tmp:size=16m)
+          if "${run[@]}" yarizan-web:ci; then echo 'started without a site mode'; exit 1; fi
+          if "${run[@]}" -e YARIZAN_SITE_MODE=storefront yarizan-web:ci; then echo 'started with another site mode'; exit 1; fi
+          "${run[@]}" -d --name web -p 127.0.0.1:3300:3200 -e YARIZAN_SITE_MODE=full yarizan-web:ci
+          for n in $(seq 1 30); do curl -fsS http://127.0.0.1:3300/healthz && break; sleep 1; done
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3300/zanyari)" = 404 ]
+          if docker exec web sh -c 'command -v npm || ls /app/tests /app/shared'; then echo 'unexpected files'; exit 1; fi
+          docker cp web:/app/.output .output && docker rm -f web
+      - run: node tools/boundary-check.mjs
+      - name: No HIGH or CRITICAL vulnerability
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 \
+            image --quiet --scanners vuln --severity HIGH,CRITICAL --exit-code 1 yarizan-web:ci
