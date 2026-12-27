@@ -20,3 +20,9 @@ npm run test:storefront   # runs without any backend
 `YARIZAN_TEST_PAYMENT_SIMULATOR=yes` adds a local payment simulator to a build for integration tests. Never set it for a release.
 
 Build profiles: `full` (all customer pages), `storefront` (public pages with approved prices) and `brochure` (public pages without prices).
+
+## Ownership
+
+YariZan is a product of OAR NOVA TECH, part of OAR NOVA GROUP.
+
+Copyright © 2026 Osameh Irandoust. All rights reserved. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
