@@ -26,6 +26,14 @@ This repository contains no copies of these packages; `package-lock.json` record
 - `source-map-js`: Copyright (c) Mozilla Foundation and contributors, BSD-3-Clause
 - `fnv1a-64`, `nostics`, `object-identity`, `vue-bundle-renderer`: their respective authors
 
+## Textbook pages in product screenshots
+
+The seven Grade 1 screenshots in `public/products/grade-1` show the YariZan application. Screens 3 to 7 also show small images of mathematics textbook pages. The owner of this project confirms permission to publish them. The rights in the textbook content stay with its rights holders.
+
+## AI-assisted artwork
+
+The icons in `public/brand/icons` and the covers in `public/blog-covers` were made with AI image tools. No exclusive right is claimed in them beyond what the law gives. The YariZan and OAR NOVA logos are not part of this group.
+
 ## Names and marks of others
 
 Windows is a trademark of Microsoft. The eNamad trust seal and the ZarinPal payment service belong to their owners. The site only links to them.
