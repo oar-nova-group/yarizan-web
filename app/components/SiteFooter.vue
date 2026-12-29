@@ -66,7 +66,7 @@ const { data } = await useBlogPosts();
         <NuxtLink to="/support">راهنما و پشتیبانی</NuxtLink
         ><NuxtLink v-if="!publicOnly" to="/account">حساب من</NuxtLink
         ><NuxtLink to="/legal">قوانین و حریم خصوصی</NuxtLink
-        ><a href="https://oarnova.games">دربارهٔ استودیو اوآر نوآ <AppIcon name="external" /></a>
+        ><a href="https://oarnova.games">دربارهٔ اوآر نوآ <AppIcon name="external" /></a>
       </nav>
       <nav class="footer-reading" aria-label="نوشته‌های تازهٔ وبلاگ">
         <div class="footer-reading-heading">
@@ -89,13 +89,22 @@ const { data } = await useBlogPosts();
     </div>
     <div class="footer-credits">
       <div class="wrap footer-bottom">
-        <a class="studio-credit" href="https://oarnova.games" dir="ltr"
-          ><img src="/brand/oar-nova-games.png" width="64" height="64" alt="" loading="lazy" /><span
-            >OAR Nova Games Studio</span
-          ></a
-        >
+        <a class="studio-credit" href="https://oarnova.games"
+          ><span
+            >یاریزان، محصولی از <bdi>OAR NOVA TECH</bdi
+            ><small>عضوی از گروه اورنگ آفرینان رامش</small></span
+          ><img src="/brand/oar-nova-group.webp" width="48" height="48" alt="" loading="lazy" /><img
+            src="/brand/oar-nova-tech.webp"
+            width="48"
+            height="48"
+            alt=""
+            loading="lazy"
+        /></a>
         <div class="footer-fineprint">
           <p class="footer-copyright">حق مالکیت سایت برای یاریزان محفوظ است.</p>
+          <p class="footer-brand-en" lang="en" dir="ltr">
+            YariZan is a product of OAR NOVA TECH. Part of OAR NOVA GROUP.
+          </p>
           <a href="https://osameh.dev">پورتفولیوی توسعه‌دهنده <AppIcon name="external" /></a>
         </div>
         <a
