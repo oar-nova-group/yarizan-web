@@ -1765,7 +1765,18 @@ textarea[aria-invalid='true'] {
 }
 .studio-credit span {
   display: block;
-  line-height: 1;
+  line-height: 1.6;
+}
+.studio-credit small {
+  display: block;
+  font-size: 11px;
+  color: #e5d8c4;
+}
+.footer-brand-en {
+  margin-block: 0;
+  font-size: 11px;
+  text-align: center;
+  color: #e5d8c4;
 }
 @media (max-width: 960px) {
   .footer-credits .footer-bottom {
