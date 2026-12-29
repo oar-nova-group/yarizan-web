@@ -28,7 +28,7 @@ This repository contains no copies of these packages; `package-lock.json` record
 
 ## Textbook pages in product screenshots
 
-The seven Grade 1 screenshots in `public/products/grade-1` show the YariZan application. Screens 3 to 7 also show small images of mathematics textbook pages. The owner of this project confirms permission to publish them. The rights in the textbook content stay with its rights holders.
+The seven Grade 1 screenshots in `public/products/grade-1` show the YariZan application. The device ID in screen 2 is masked. Screens 3 to 7 also show small images of mathematics textbook pages. The owner of this project confirms permission to publish them. The rights in the textbook content stay with its rights holders.
 
 ## AI-assisted artwork
 
