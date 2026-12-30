@@ -33,8 +33,8 @@ This is proprietary software, so pull requests from outside are not accepted. Pl
 
 ## Ownership
 
-YariZan is a product of OAR NOVA TECH. Part of OAR NOVA GROUP.
+YariZan is a product of OAR NOVA GAMES and OAR NOVA TECH. Part of OAR NOVA GROUP.
 
-یاریزان، محصولی از OAR NOVA TECH، عضوی از گروه اورنگ آفرینان رامش.
+یاریزان، محصولی از OAR NOVA GAMES و OAR NOVA TECH، عضوی از گروه اورنگ آفرینان رامش.
 
 Copyright © 2026 Osameh Irandoust. All rights reserved. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -91,9 +91,14 @@ const { data } = await useBlogPosts();
       <div class="wrap footer-bottom">
         <a class="studio-credit" href="https://oarnova.games"
           ><span
-            >یاریزان، محصولی از <bdi>OAR NOVA TECH</bdi
+            >یاریزان، محصولی از <bdi>OAR NOVA GAMES</bdi> و <bdi>OAR NOVA TECH</bdi
             ><small>عضوی از گروه اورنگ آفرینان رامش</small></span
           ><img src="/brand/oar-nova-group.webp" width="48" height="48" alt="" loading="lazy" /><img
+            src="/brand/oar-nova-games.webp"
+            width="48"
+            height="48"
+            alt=""
+            loading="lazy" /><img
             src="/brand/oar-nova-tech.webp"
             width="48"
             height="48"
@@ -103,7 +108,7 @@ const { data } = await useBlogPosts();
         <div class="footer-fineprint">
           <p class="footer-copyright">حق مالکیت سایت برای یاریزان محفوظ است.</p>
           <p class="footer-brand-en" lang="en" dir="ltr">
-            YariZan is a product of OAR NOVA TECH. Part of OAR NOVA GROUP.
+            YariZan is a product of OAR NOVA GAMES and OAR NOVA TECH. Part of OAR NOVA GROUP.
           </p>
           <a href="https://osameh.dev">پورتفولیوی توسعه‌دهنده <AppIcon name="external" /></a>
         </div>
