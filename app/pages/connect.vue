@@ -15,6 +15,8 @@ const api = useApi(),
   cooldown = ref(0),
   done = ref(false),
   ownerSignedIn = ref(false),
+  // Signed in, and this device has no account yet: it joins the verified mobile of this account.
+  joinAccount = ref(false),
   differentAccount = ref(false),
   preview = ref<{ username: string; requires_owner: boolean; expires_at: string } | null>(null);
 
@@ -57,14 +59,14 @@ async function inspect() {
     );
     ownerSignedIn.value = false;
     differentAccount.value = false;
-    if (request.requires_owner) {
-      try {
-        const account = await api.get('/api/v2/account');
-        ownerSignedIn.value = account.username === request.username;
-        differentAccount.value = !ownerSignedIn.value;
-      } catch (e) {
-        if ((e as { status?: number }).status !== 401) throw e;
-      }
+    joinAccount.value = false;
+    try {
+      const account = await api.get('/api/v2/account');
+      ownerSignedIn.value = request.requires_owner && account.username === request.username;
+      differentAccount.value = request.requires_owner && !ownerSignedIn.value;
+      joinAccount.value = !request.requires_owner;
+    } catch (e) {
+      if ((e as { status?: number }).status !== 401) throw e;
     }
     preview.value = request;
   } catch (e) {
@@ -75,11 +77,12 @@ async function inspect() {
 }
 async function approve() {
   if (preview.value?.requires_owner && !ownerSignedIn.value) return;
+  const needsOtp = !preview.value?.requires_owner && !joinAccount.value;
   busy.value = true;
   message.value = '';
   noticeKind.value = 'error';
   try {
-    if (!preview.value?.requires_owner && !challenge.value) {
+    if (needsOtp && !challenge.value) {
       const r = await api.post('/api/v2/auth/claim/otp/request', {
         pairing_id: id.value.trim(),
         pairing_secret: secret.value.trim(),
@@ -93,7 +96,7 @@ async function approve() {
     await api.post('/api/v2/auth/claim', {
       pairing_id: id.value.trim(),
       pairing_secret: secret.value.trim(),
-      ...(!preview.value?.requires_owner
+      ...(needsOtp
         ? {
             otp: {
               challenge_id: challenge.value,
@@ -110,6 +113,9 @@ async function approve() {
     if (preview.value?.requires_owner && (e as { status?: number }).status === 403) {
       ownerSignedIn.value = false;
     }
+    // The session ended, or its account has no verified mobile: continue with the SMS form.
+    const code = (e as { data?: { error?: { code?: string } } }).data?.error?.code;
+    if (code === 'OTP_REQUIRED' || code === 'UNAUTHENTICATED') joinAccount.value = false;
     message.value = errorMessage(e);
   } finally {
     busy.value = false;
@@ -265,14 +271,16 @@ useSeoMeta({ title: 'اتصال برنامه به حساب | یاریزان' });
           {{ busy ? 'در حال بررسی…' : 'بررسی درخواست' }}
         </button></FormShell
       >
-      <FormShell v-else :key="String(!!challenge)" @submit="approve"
+      <FormShell v-else :key="String(!!challenge) + joinAccount" @submit="approve"
         ><h2>
           {{
             preview.requires_owner
               ? 'تأیید پروفایل جدید ویندوز'
-              : challenge
-                ? 'تأیید شمارهٔ همراه'
-                : 'راه‌اندازی حساب برای اولین بار'
+              : joinAccount
+                ? 'افزودن دستگاه به حساب شما'
+                : challenge
+                  ? 'تأیید شمارهٔ همراه'
+                  : 'راه‌اندازی حساب برای اولین بار'
           }}
         </h2>
         <p class="device-username" dir="ltr">{{ preview.username }}</p>
@@ -288,7 +296,12 @@ useSeoMeta({ title: 'اتصال برنامه به حساب | یاریزان' });
             }}
             بعد از ورود، به همین درخواست برمی‌گردید.
           </p></template
-        ><template v-else-if="!challenge"
+        >
+        <p v-else-if="joinAccount">
+          وارد حساب خود شده‌اید و به کد پیامک نیاز نیست. این دستگاه با همان شمارهٔ همراه تأییدشدهٔ
+          شما ثبت می‌شود. مجوزهای دستگاه‌های دیگر جابه‌جا نمی‌شوند.
+        </p>
+        <template v-else-if="!challenge"
           ><label
             >شمارهٔ همراه<PersianNumberInput
               v-model="mobile"
@@ -334,12 +347,20 @@ useSeoMeta({ title: 'اتصال برنامه به حساب | یاریزان' });
             {{
               busy
                 ? 'در حال بررسی…'
-                : preview.requires_owner
+                : preview.requires_owner || joinAccount
                   ? 'این دستگاه را تأیید می‌کنم'
                   : challenge
                     ? 'تأیید شماره و اتصال'
                     : 'ارسال کد تأیید'
             }}</button
+          ><button
+            v-if="joinAccount"
+            type="button"
+            class="button secondary"
+            :disabled="busy"
+            @click="joinAccount = false"
+          >
+            استفاده از شمارهٔ دیگر</button
           ><button type="button" class="button secondary" :disabled="busy" @click="cancel">
             لغو درخواست
           </button>
