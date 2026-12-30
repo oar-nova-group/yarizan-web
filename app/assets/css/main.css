@@ -1787,6 +1787,18 @@ textarea[aria-invalid='true'] {
     text-align: center;
   }
 }
+/* Three brand marks do not fit beside the text on a phone: marks above, text below. */
+@media (max-width: 480px) {
+  .studio-credit {
+    flex-wrap: wrap-reverse;
+    justify-content: center;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .studio-credit span {
+    flex-basis: 100%;
+  }
+}
 
 .commerce-layout {
   display: grid;
